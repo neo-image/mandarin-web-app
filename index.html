@@ -26,7 +26,7 @@
 </style>
 </head>
 <body>
-<header><h1>自學普通話</h1><p>三課共 18 句 · 有時間先學，唔使打卡</p></header>
+<header><h1>自學普通話</h1><p>四課共 24 句 · 有時間先學，唔使打卡</p></header>
 <main>
   <section id="lesson" class="active"><div id="phrases"></div></section>
   <section id="dialogue"><div class="card"><h2>情景對話：同店員傾偈</h2><div id="dialogueLines"></div><button onclick="playDialogue()">由頭聽一次</button><button class="secondary" onclick="speechSynthesis.cancel()">停</button></div></section>
@@ -56,7 +56,13 @@ const phrases=[
  {trad:"我要去機場。",simp:"我要去机场。",pinyin:"Wǒ yào qù jīchǎng.",meaning:"廣東話：我要去機場。",tip:"同司機講目的地。"},
  {trad:"一直走，還是左轉？",simp:"一直走，还是左转？",pinyin:"Yìzhí zǒu, háishi zuǒzhuǎn?",meaning:"廣東話：直行，定係左轉？",tip:"確認方向。"},
  {trad:"我聽不懂，請說慢一點。",simp:"我听不懂，请说慢一点。",pinyin:"Wǒ tīng bù dǒng, qǐng shuō màn yìdiǎn.",meaning:"廣東話：我聽唔明，請講慢少少。",tip:"聽唔明嗰陣好有用。"},
- {trad:"你會說廣東話嗎？",simp:"你会说广东话吗？",pinyin:"Nǐ huì shuō Guǎngdōnghuà ma?",meaning:"廣東話：你識唔識講廣東話？",tip:"求助時可以問。"}
+ {trad:"你會說廣東話嗎？",simp:"你会说广东话吗？",pinyin:"Nǐ huì shuō Guǎngdōnghuà ma?",meaning:"廣東話：你識唔識講廣東話？",tip:"求助時可以問。"},
+ {trad:"今天天氣怎麼樣？",simp:"今天天气怎么样？",pinyin:"Jīntiān tiānqì zěnmeyàng?",meaning:"廣東話：今日天氣點呀？",tip:"「怎麼樣」即係點呀。"},
+ {trad:"今天很冷，要多穿一點。",simp:"今天很冷，要多穿一点。",pinyin:"Jīntiān hěn lěng, yào duō chuān yìdiǎn.",meaning:"廣東話：今日好凍，要著多啲衫。",tip:"「多穿一點」即係著多啲。"},
+ {trad:"今天會下雨嗎？",simp:"今天会下雨吗？",pinyin:"Jīntiān huì xiàyǔ ma?",meaning:"廣東話：今日會唔會落雨？",tip:"「下雨」即係落雨。"},
+ {trad:"外面風很大。",simp:"外面风很大。",pinyin:"Wàimiàn fēng hěn dà.",meaning:"廣東話：出面好大風。",tip:"「外面」即係出面。"},
+ {trad:"明天會是晴天嗎？",simp:"明天会是晴天吗？",pinyin:"Míngtiān huì shì qíngtiān ma?",meaning:"廣東話：聽日會唔會好天？",tip:"「晴天」即係好天、有太陽。"},
+ {trad:"請給我一把傘。",simp:"请给我一把伞。",pinyin:"Qǐng gěi wǒ yì bǎ sǎn.",meaning:"廣東話：唔該畀把遮我。",tip:"「傘」即係遮；「一把」用嚟數遮。"}
 ];
 const tones=[["媽","妈","mā","第一聲：高而平"],["麻","麻","má","第二聲：向上升"],["馬","马","mǎ","第三聲：先降後升"],["罵","骂","mà","第四聲：向下降"]];
 let favorites=JSON.parse(localStorage.getItem("mandarinFavorites")||"[]");
@@ -81,7 +87,7 @@ function makeUtterance(text,rate){
 function speak(text,rate=0.9){speechSynthesis.cancel();speechSynthesis.speak(makeUtterance(text,rate))}
 function save(){localStorage.setItem("mandarinFavorites",JSON.stringify(favorites));localStorage.setItem("mandarinPractice",JSON.stringify(practice));renderFavorites()}
 function renderPhrases(){
- const lessonTitles={0:"第一課：買嘢同問價錢",6:"第二課：餐廳食飯",12:"第三課：問路同求助"};
+ const lessonTitles={0:"第一課：買嘢同問價錢",6:"第二課：餐廳食飯",12:"第三課：問路同求助",18:"第四課：天氣"};
  document.getElementById("phrases").innerHTML=phrases.map((p,i)=>(lessonTitles[i]?`<h2 style="margin:22px 4px 12px">${lessonTitles[i]}</h2>`:"")+`<article class="card">
   <div class="trad">${p.trad}</div><div class="simp">${p.simp}</div><div class="pinyin">${p.pinyin}</div>
   <div class="meaning">${p.meaning}</div><div class="tip">${p.tip}</div>

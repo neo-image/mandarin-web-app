@@ -1,4 +1,4 @@
-const CACHE = "mandarin-web-app-v3";
+const CACHE = "mandarin-web-app-v4";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {
