@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="自學普通話">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>自學普通話</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;background:#f6f7f9;color:#17202a;padding-bottom:84px}
+  header{background:#0f766e;color:#fff;padding:22px 18px 18px} h1{margin:0;font-size:28px} header p{margin:6px 0 0;opacity:.92}
+  main{max-width:720px;margin:auto;padding:16px} section{display:none} section.active{display:block}
+  .card{background:#fff;border-radius:18px;padding:18px;margin:0 0 14px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+  .trad{font-size:26px;font-weight:700;line-height:1.35}.simp{font-size:20px;color:#475569;margin-top:4px}.pinyin{font-size:18px;color:#0f766e;margin-top:6px}.meaning{color:#475569;margin-top:8px}.tip{background:#ecfdf5;border-radius:12px;padding:10px 12px;margin-top:12px;color:#065f46}
+  button{border:0;border-radius:999px;padding:11px 16px;font-size:16px;background:#0f766e;color:#fff;margin:10px 8px 0 0;cursor:pointer} button.secondary{background:#e2e8f0;color:#17202a} button.fav{background:#fff7ed;color:#9a3412;border:1px solid #fed7aa}
+  nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e5e7eb;display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom))}
+  nav button{background:transparent;color:#475569;margin:0;padding:8px 10px;font-size:15px} nav button.active{color:#0f766e;font-weight:700}
+  .choice{display:block;width:100%;text-align:left;background:#f1f5f9;color:#17202a;margin:10px 0 0}.result{font-weight:700;margin-top:14px}
+  .tone{font-size:34px;font-weight:800}.small{color:#64748b}
+</style>
+</head>
+<body>
+<header><h1>自學普通話</h1><p>三課共 18 句 · 有時間先學，唔使打卡</p></header>
+<main>
+  <section id="lesson" class="active"><div id="phrases"></div></section>
+  <section id="dialogue"><div class="card"><h2>情景對話：同店員傾偈</h2><div id="dialogueLines"></div><button onclick="playDialogue()">由頭聽一次</button><button class="secondary" onclick="speechSynthesis.cancel()">停</button></div></section>
+  <section id="tones"><div class="card"><h2>拼音四聲</h2><p class="small">撳每個音聽吓分別。</p><div id="toneList"></div><hr><h3>聽聲揀聲調</h3><button onclick="startToneQuiz()">播放題目</button><div id="toneChoices"></div><div id="toneResult" class="result"></div></div></section>
+  <section id="quiz"><div class="card"><h2>聽力小測驗</h2><p>聽一句普通話，揀返正確意思。</p><button onclick="startQuiz()">播放題目</button><div id="quizChoices"></div><div id="quizResult" class="result"></div></div></section>
+  <section id="favorites"><div class="card"><h2>我的收藏</h2><div id="favoriteList"></div></div></section>
+</main>
+<nav>
+  <button class="active" data-tab="lesson">課文</button><button data-tab="dialogue">對話</button><button data-tab="tones">四聲</button><button data-tab="quiz">測驗</button><button data-tab="favorites">收藏</button>
+</nav>
+<script>
+const phrases=[
+ {trad:"你好。",simp:"你好。",pinyin:"Nǐ hǎo.",meaning:"廣東話：你好。",tip:"打招呼最基本一句。"},
+ {trad:"這個多少錢？",simp:"这个多少钱？",pinyin:"Zhège duōshao qián?",meaning:"廣東話：呢個幾多錢？",tip:"「多少」即係幾多。"},
+ {trad:"太貴了，可以便宜一點嗎？",simp:"太贵了，可以便宜一点吗？",pinyin:"Tài guì le, kěyǐ piányi yìdiǎn ma?",meaning:"廣東話：太貴喇，可唔可以平少少？",tip:"講價時好實用。"},
+ {trad:"我要這個。",simp:"我要这个。",pinyin:"Wǒ yào zhège.",meaning:"廣東話：我要呢個。",tip:"指住想買嘅嘢講就得。"},
+ {trad:"可以刷卡嗎？",simp:"可以刷卡吗？",pinyin:"Kěyǐ shuākǎ ma?",meaning:"廣東話：可唔可以碌卡？",tip:"「刷卡」即係碌卡付款。"},
+ {trad:"謝謝，再見。",simp:"谢谢，再见。",pinyin:"Xièxie, zàijiàn.",meaning:"廣東話：多謝，再見。",tip:"買完嘢禮貌講一句。"},
+ {trad:"你好，我們兩個人。",simp:"你好，我们两个人。",pinyin:"Nǐ hǎo, wǒmen liǎng gè rén.",meaning:"廣東話：你好，我哋兩個人。",tip:"入餐廳講人數。"},
+ {trad:"請給我菜單。",simp:"请给我菜单。",pinyin:"Qǐng gěi wǒ càidān.",meaning:"廣東話：唔該畀餐牌我。",tip:"「菜單」即係餐牌。"},
+ {trad:"我要一杯水。",simp:"我要一杯水。",pinyin:"Wǒ yào yì bēi shuǐ.",meaning:"廣東話：我要一杯水。",tip:"「一杯」用嚟數飲品。"},
+ {trad:"不要辣，謝謝。",simp:"不要辣，谢谢。",pinyin:"Bú yào là, xièxie.",meaning:"廣東話：唔要辣，多謝。",tip:"唔食辣就講呢句。"},
+ {trad:"很好吃！",simp:"很好吃！",pinyin:"Hěn hǎochī!",meaning:"廣東話：好好食！",tip:"讚食物好味。"},
+ {trad:"買單，謝謝。",simp:"买单，谢谢。",pinyin:"Mǎidān, xièxie.",meaning:"廣東話：埋單，多謝。",tip:"食完叫埋單。"},
+ {trad:"請問，洗手間在哪裡？",simp:"请问，洗手间在哪里？",pinyin:"Qǐngwèn, xǐshǒujiān zài nǎlǐ?",meaning:"廣東話：唔該，洗手間喺邊？",tip:"「在哪裡」即係喺邊度。"},
+ {trad:"地鐵站在哪裡？",simp:"地铁站在哪里？",pinyin:"Dìtiězhàn zài nǎlǐ?",meaning:"廣東話：地鐵站喺邊？",tip:"問路好常用。"},
+ {trad:"我要去機場。",simp:"我要去机场。",pinyin:"Wǒ yào qù jīchǎng.",meaning:"廣東話：我要去機場。",tip:"同司機講目的地。"},
+ {trad:"一直走，還是左轉？",simp:"一直走，还是左转？",pinyin:"Yìzhí zǒu, háishi zuǒzhuǎn?",meaning:"廣東話：直行，定係左轉？",tip:"確認方向。"},
+ {trad:"我聽不懂，請說慢一點。",simp:"我听不懂，请说慢一点。",pinyin:"Wǒ tīng bù dǒng, qǐng shuō màn yìdiǎn.",meaning:"廣東話：我聽唔明，請講慢少少。",tip:"聽唔明嗰陣好有用。"},
+ {trad:"你會說廣東話嗎？",simp:"你会说广东话吗？",pinyin:"Nǐ huì shuō Guǎngdōnghuà ma?",meaning:"廣東話：你識唔識講廣東話？",tip:"求助時可以問。"}
+];
+const tones=[["媽","妈","mā","第一聲：高而平"],["麻","麻","má","第二聲：向上升"],["馬","马","mǎ","第三聲：先降後升"],["罵","骂","mà","第四聲：向下降"]];
+let favorites=JSON.parse(localStorage.getItem("mandarinFavorites")||"[]");
+let practice=JSON.parse(localStorage.getItem("mandarinPractice")||"{}");
+let mandarinVoice=null;
+function pickMandarinVoice(){
+ const voices=speechSynthesis.getVoices();
+ const preferNames=["tingting","ting-ting","mei-jia","meijia","li-mu","limu","yu-shu","yushu"];
+ mandarinVoice=voices.find(v=>preferNames.some(n=>v.name.toLowerCase().includes(n)))
+  || voices.find(v=>/^zh[-_]CN/i.test(v.lang))
+  || voices.find(v=>/^cmn/i.test(v.lang))
+  || voices.find(v=>/^zh[-_]TW/i.test(v.lang) && !/sin-?ji|cantonese|yue/i.test(v.name+" "+v.lang))
+  || null;
+ return mandarinVoice;
+}
+if("speechSynthesis" in window){pickMandarinVoice();speechSynthesis.onvoiceschanged=pickMandarinVoice}
+function makeUtterance(text,rate){
+ const u=new SpeechSynthesisUtterance(text);u.lang="zh-CN";u.rate=rate;
+ const v=mandarinVoice||pickMandarinVoice();if(v)u.voice=v;
+ return u;
+}
+function speak(text,rate=0.9){speechSynthesis.cancel();speechSynthesis.speak(makeUtterance(text,rate))}
+function save(){localStorage.setItem("mandarinFavorites",JSON.stringify(favorites));localStorage.setItem("mandarinPractice",JSON.stringify(practice));renderFavorites()}
+function renderPhrases(){
+ const lessonTitles={0:"第一課：買嘢同問價錢",6:"第二課：餐廳食飯",12:"第三課：問路同求助"};
+ document.getElementById("phrases").innerHTML=phrases.map((p,i)=>(lessonTitles[i]?`<h2 style="margin:22px 4px 12px">${lessonTitles[i]}</h2>`:"")+`<article class="card">
+  <div class="trad">${p.trad}</div><div class="simp">${p.simp}</div><div class="pinyin">${p.pinyin}</div>
+  <div class="meaning">${p.meaning}</div><div class="tip">${p.tip}</div>
+  <button onclick="speak('${p.simp}',0.9)">▶ 播放</button>
+  <button class="secondary" onclick="speak('${p.simp}',0.55)">慢速</button>
+  <button class="secondary" onclick="shadow(${i})">跟讀</button>
+  <button class="fav" onclick="toggleFav(${i})">${favorites.includes(i)?"★ 已收藏":"☆ 收藏"}</button>
+  <div class="small" style="margin-top:10px">跟讀次數：${practice[i]||0}</div></article>`).join("");
+}
+function shadow(i){speak(phrases[i].simp,0.75);practice[i]=(practice[i]||0)+1;setTimeout(()=>{alert("到你讀喇："+phrases[i].trad);renderPhrases();save()},1800)}
+function toggleFav(i){favorites=favorites.includes(i)?favorites.filter(x=>x!==i):[...favorites,i];save();renderPhrases()}
+function renderFavorites(){
+ const el=document.getElementById("favoriteList");
+ el.innerHTML=favorites.length?favorites.map(i=>`<p><strong>${phrases[i].trad}</strong><br>${phrases[i].simp}<br><span class="pinyin">${phrases[i].pinyin}</span><br><button onclick="speak('${phrases[i].simp}',0.85)">▶ 播放</button></p>`).join(""):"<p>未有收藏。喺課文撳「收藏」就會加到呢度。</p>";
+}
+const dialogue=[[ "你","你好，这个多少钱？"],["店員","这个五十块。"],["你","太贵了，可以便宜一点吗？"],["店員","四十五块，可以吗？"],["你","好，我要这个。可以刷卡吗？"],["店員","可以。"],["你","谢谢，再见。"]];
+document.getElementById("dialogueLines").innerHTML=dialogue.map(d=>`<p><strong>${d[0]}：</strong>${d[1]} <button class="secondary" onclick="speak('${d[1]}',0.85)">▶</button></p>`).join("");
+function playDialogue(){speechSynthesis.cancel();dialogue.forEach(d=>speechSynthesis.speak(makeUtterance(d[1],0.85)))}
+document.getElementById("toneList").innerHTML=tones.map(t=>`<p><span class="tone">${t[0]}</span> ${t[1]} · ${t[2]} · ${t[3]} <button onclick="speak('${t[1]}',0.7)">▶</button></p>`).join("");
+let toneAnswer=0;
+function startToneQuiz(){toneAnswer=Math.floor(Math.random()*4);speak(tones[toneAnswer][1],0.7);
+ document.getElementById("toneChoices").innerHTML=tones.map((t,i)=>`<button class="choice" onclick="answerTone(${i})">${t[3]}（${t[2]}）</button>`).join("");
+ document.getElementById("toneResult").textContent="";}
+function answerTone(i){document.getElementById("toneResult").textContent=i===toneAnswer?"答啱喇！":"唔啱，正確答案係："+tones[toneAnswer][3]}
+let quizAnswer=0;
+function startQuiz(){quizAnswer=Math.floor(Math.random()*phrases.length);speak(phrases[quizAnswer].simp,0.85);
+ const choices=[...phrases].sort(()=>Math.random()-0.5).slice(0,4);
+ if(!choices.includes(phrases[quizAnswer]))choices[0]=phrases[quizAnswer];
+ document.getElementById("quizChoices").innerHTML=choices.map(p=>`<button class="choice" onclick="answerQuiz('${p.trad}')">${p.meaning}</button>`).join("");
+ document.getElementById("quizResult").textContent="";}
+function answerQuiz(trad){const p=phrases[quizAnswer];document.getElementById("quizResult").textContent=trad===p.trad?`答啱喇！${p.trad} ${p.pinyin}`:`唔啱，正確答案係：${p.trad} ${p.pinyin}`}
+document.querySelectorAll("nav button").forEach(btn=>btn.onclick=()=>{
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");
+ document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(btn.dataset.tab).classList.add("active");window.scrollTo(0,0);
+});
+renderPhrases();renderFavorites();
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
